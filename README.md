@@ -1,19 +1,24 @@
 # General reporting engine for Laravel
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/always-open/report-engine.svg?style=flat-square)](https://packagist.org/packages/always-open/report-engine)
-[![GitHub Tests Action Status](https://img.shields.io/github/workflow/status/always-open/report-engine/run-tests?label=tests)](https://github.com/always-open/report-engine/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://img.shields.io/github/workflow/status/always-open/report-engine/Check%20&%20fix%20styling?label=code%20style)](https://github.com/always-open/report-engine/actions?query=workflow%3A"Check+%26+fix+styling"+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/always-open/report-engine.svg?style=flat-square)](https://packagist.org/packages/always-open/report-engine)
+[![Latest fork tag](https://img.shields.io/github/v/tag/nathan-james-usa-inc/report-engine?sort=semver&style=flat-square)](https://github.com/nathan-james-usa-inc/report-engine/tags)
+[![Tests](https://github.com/nathan-james-usa-inc/report-engine/actions/workflows/run-tests.yml/badge.svg?branch=4.x)](https://github.com/nathan-james-usa-inc/report-engine/actions/workflows/run-tests.yml?query=branch%3A4.x)
+[![Code style](https://github.com/nathan-james-usa-inc/report-engine/actions/workflows/php-cs-fixer.yml/badge.svg?branch=4.x)](https://github.com/nathan-james-usa-inc/report-engine/actions/workflows/php-cs-fixer.yml?query=branch%3A4.x)
 
 General reporting engine for Laravel
 
 ## Installation
 
-You can install the package via composer:
+Report Engine 4 requires PHP 8.1 or later in the PHP 8 series, Laravel 9–13, and Sidekick 5.
+
+Add the Report Engine and Sidekick forks to the application's Composer repositories before installing the package.
 
 ```bash
-composer require always-open/report-engine
+composer config repositories.report-engine vcs https://github.com/nathan-james-usa-inc/report-engine
+composer config repositories.sidekick vcs https://github.com/nathan-james-usa-inc/sidekick
+composer require "always-open/report-engine:^4.0"
 ```
+
+If your application already requires Sidekick, update its Sidekick constraint to `^5.0` in the same dependency update.
 
 ## Usage
 
