@@ -32,8 +32,7 @@ class RowTest extends TestCase
         parent::setUp();
     }
 
-    /** @test */
-    public function row_contains_cells()
+    public function testRowContainsCells(): void
     {
         $row = new Row();
         $row->setResultItems($this->result);

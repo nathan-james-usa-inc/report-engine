@@ -29,8 +29,7 @@ class FilterTest extends TestCase
         parent::setUp();
     }
 
-    /** @test */
-    public function containsFilter()
+    public function testContainsFilter(): void
     {
         $filter = new ContainsFilter($this->column);
         $filter->setValue('find me');
@@ -38,8 +37,7 @@ class FilterTest extends TestCase
         $this->assertStringContainsString('%find me%', Query::toString($query));
     }
 
-    /** @test */
-    public function doesNotContainFilter()
+    public function testDoesNotContainFilter(): void
     {
         $filter = new DoesNotContainFilter($this->column);
         $filter->setValue('find me');
@@ -48,8 +46,7 @@ class FilterTest extends TestCase
         $this->assertStringContainsString('not like', Query::toString($query));
     }
 
-    /** @test */
-    public function doesNotEqualFilter()
+    public function testDoesNotEqualFilter(): void
     {
         $filter = new DoesNotEqualFilter($this->column);
         $filter->setValue('find me');
@@ -57,8 +54,7 @@ class FilterTest extends TestCase
         $this->assertStringContainsString("!= 'find me'", Query::toString($query));
     }
 
-    /** @test */
-    public function greaterThanFilter()
+    public function testGreaterThanFilter(): void
     {
         $filter = new GreaterThanFilter($this->column);
         $filter->setValue(9);
@@ -66,8 +62,7 @@ class FilterTest extends TestCase
         $this->assertStringContainsString('> 9', Query::toString($query));
     }
 
-    /** @test */
-    public function greaterThanOrEqualToFilter()
+    public function testGreaterThanOrEqualToFilter(): void
     {
         $filter = new GreaterThanOrEqualFilter($this->column);
         $filter->setValue(9);
@@ -75,8 +70,7 @@ class FilterTest extends TestCase
         $this->assertStringContainsString('>= 9', Query::toString($query));
     }
 
-    /** @test */
-    public function lessThanFilter()
+    public function testLessThanFilter(): void
     {
         $filter = new LessThanFilter($this->column);
         $filter->setValue(9);
@@ -84,8 +78,7 @@ class FilterTest extends TestCase
         $this->assertStringContainsString('< 9', Query::toString($query));
     }
 
-    /** @test */
-    public function lessThanOrEqualToFilter()
+    public function testLessThanOrEqualToFilter(): void
     {
         $filter = new LessThanOrEqualFilter($this->column);
         $filter->setValue(9);
@@ -93,32 +86,28 @@ class FilterTest extends TestCase
         $this->assertStringContainsString('<= 9', Query::toString($query));
     }
 
-    /** @test */
-    public function isEmptyFilter()
+    public function testIsEmptyFilter(): void
     {
         $filter = new IsEmptyFilter($this->column);
         $query = $filter->apply(DB::table('fake'));
         $this->assertStringContainsString('`dummy` is null', Query::toString($query));
     }
 
-    /** @test */
-    public function isNotEmptyFilter()
+    public function testIsNotEmptyFilter(): void
     {
         $filter = new IsNotEmptyFilter($this->column);
         $query = $filter->apply(DB::table('fake'));
         $this->assertStringContainsString('`dummy` is not null', Query::toString($query));
     }
 
-    /** @test */
-    public function isFalseFilter()
+    public function testIsFalseFilter(): void
     {
         $filter = new IsFalseFilter($this->column);
         $query = $filter->apply(DB::table('fake'));
         $this->assertStringContainsString('`dummy` = 0', Query::toString($query));
     }
 
-    /** @test */
-    public function isTrueFilter()
+    public function testIsTrueFilter(): void
     {
         $filter = new IsTrueFilter($this->column);
         $query = $filter->apply(DB::table('fake'));

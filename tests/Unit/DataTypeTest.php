@@ -15,11 +15,12 @@ use AlwaysOpen\ReportEngine\BaseFeatures\Data\Types\Url;
 use AlwaysOpen\ReportEngine\BaseFeatures\Data\Types\YesNo;
 use AlwaysOpen\ReportEngine\BaseFeatures\Data\Types\YesNoShort;
 use AlwaysOpen\ReportEngine\Tests\TestCase;
+use Locale;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class DataTypeTest extends TestCase
 {
-    /** @test */
-    public function dateTime()
+    public function testDateTime(): void
     {
         $type = new DateTime();
 
@@ -29,8 +30,7 @@ class DataTypeTest extends TestCase
         $this->assertMatchesRegularExpression('/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/', $type->format(now()));
     }
 
-    /** @test */
-    public function decimal()
+    public function testDecimal(): void
     {
         $type = new Decimal();
         $this->assertEquals(9.99, $type->format('9.991'));
@@ -41,17 +41,38 @@ class DataTypeTest extends TestCase
         $this->assertEquals(1.23456, $type->format('1.23456'));
     }
 
-    /** @test */
-    public function dollar()
+    /**
+     * @dataProvider dollarValues
+     */
+    #[DataProvider('dollarValues')]
+    public function testDollar(string|float $value, string $formatted): void
     {
-        $type = new Dollar();
-        // Some environments will add a space between the amount and the $ while others won't
-        $this->assertStringStartsWith('$', $type->format('127.7'));
-        $this->assertStringEndsWith('127.70', $type->format('127.7'));
+        $locale = Locale::getDefault();
+        Locale::setDefault('en_US');
+
+        try {
+            $this->assertSame($formatted, (new Dollar())->format($value));
+        } finally {
+            Locale::setDefault($locale);
+        }
     }
 
-    /** @test */
-    public function integer()
+    public static function dollarValues(): array
+    {
+        return [
+            'positive' => ['127.7', "$\u{00A0}127.70"],
+            'float amount' => [123.456, "$\u{00A0}123.46"],
+            'negative' => ['-127.7', "-$\u{00A0}127.70"],
+            'zero' => ['0', "$\u{00A0}0.00"],
+            'large' => ['1234567.891', "$\u{00A0}1234567.89"],
+            'large amount with cents' => ['123456789012345.67', "$\u{00A0}123456789012345.67"],
+            'positive half cent' => ['1.235', "$\u{00A0}1.23"],
+            'negative half cent' => ['-1.235', "-$\u{00A0}1.23"],
+            'above half cent' => ['1.236', "$\u{00A0}1.24"],
+        ];
+    }
+
+    public function testInteger(): void
     {
         $type = new Integer();
         $this->assertEquals(9, $type->format('9.99'));
@@ -60,8 +81,7 @@ class DataTypeTest extends TestCase
         $this->assertEquals(0, $type->format(null));
     }
 
-    /** @test */
-    public function nullableInteger()
+    public function testNullableInteger(): void
     {
         $type = new NullableInteger(null);
         $this->assertEquals(9, $type->format('9.99'));
@@ -72,8 +92,7 @@ class DataTypeTest extends TestCase
         $this->assertEquals('--', $type->format('N/A'));
     }
 
-    /** @test */
-    public function nullableDecimal()
+    public function testNullableDecimal(): void
     {
         $type = new NullableDecimal(null);
         $this->assertEquals(9.99, $type->format('9.99'));
@@ -84,8 +103,7 @@ class DataTypeTest extends TestCase
         $this->assertEquals('--', $type->format('N/A'));
     }
 
-    /** @test */
-    public function number()
+    public function testNumber(): void
     {
         $type = new Number();
         $this->assertEquals('9.99', $type->format(9.99));
@@ -100,8 +118,7 @@ class DataTypeTest extends TestCase
         $this->assertEquals('12.346', $type->format('12345.99'));
     }
 
-    /** @test */
-    public function percentage()
+    public function testPercentage(): void
     {
         $type = new Percentage();
         $this->assertEquals('9.9%', $type->format('9.913'));
@@ -109,8 +126,7 @@ class DataTypeTest extends TestCase
         $this->assertEquals('-10.0%', $type->format('-10'));
     }
 
-    /** @test */
-    public function text()
+    public function testText(): void
     {
         $type = new Text();
         $this->assertEquals('9.913', $type->format(9.913));
@@ -118,16 +134,14 @@ class DataTypeTest extends TestCase
         $this->assertEquals('', $type->format(null));
     }
 
-    /** @test */
-    public function url()
+    public function testUrl(): void
     {
         $type = new Url();
         $this->assertEquals(env('APP_URL', 'http://localhost') . '/google.com', $type->format('google.com'));
         $this->assertEquals('http://google.com', $type->format('http://google.com'));
     }
 
-    /** @test */
-    public function yesNo()
+    public function testYesNo(): void
     {
         $type = new YesNo();
         $this->assertEquals('Yes', $type->format(1));
@@ -138,8 +152,7 @@ class DataTypeTest extends TestCase
         $this->assertEquals('No', $type->format(0));
     }
 
-    /** @test */
-    public function yesNoShort()
+    public function testYesNoShort(): void
     {
         $type = new YesNoShort();
         $this->assertEquals('Y', $type->format(1));
@@ -150,8 +163,7 @@ class DataTypeTest extends TestCase
         $this->assertEquals('N', $type->format(0));
     }
 
-    /** @test */
-    public function customClosure()
+    public function testCustomClosure(): void
     {
         $type = new Text();
         $closure = function ($value) {

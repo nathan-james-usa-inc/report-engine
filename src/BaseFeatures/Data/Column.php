@@ -559,6 +559,7 @@ class Column implements Arrayable
     public function setFilterRequired(bool $value): self
     {
         $this->config['filter_required'] = $value;
+
         return $this;
     }
 

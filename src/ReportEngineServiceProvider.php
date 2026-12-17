@@ -2,7 +2,6 @@
 
 namespace AlwaysOpen\ReportEngine;
 
-use Closure;
 use Illuminate\Routing\Route as RoutingRoute;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -21,7 +20,7 @@ class ReportEngineServiceProvider extends PackageServiceProvider
             ->hasViews();
     }
 
-    public function booting(Closure $callback)
+    public function bootingPackage(): void
     {
         RoutingRoute::macro('multiformat', function () {
             /**

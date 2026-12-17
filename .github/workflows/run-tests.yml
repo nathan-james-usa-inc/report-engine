@@ -2,55 +2,97 @@ name: run-tests
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }}${{ matrix.lowest && ' / prefer-lowest' || '' }}
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: test
+          MYSQL_ROOT_HOST: '%'
+          MYSQL_ROOT_PASSWORD: test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DB_HOST: 127.0.0.1
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        php: [8.0, 8.1]
-        laravel: [9.*]
-        stability: [prefer-stable]
         include:
-          - laravel: 9.*
-            testbench: ^7.0
-
-    name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.stability }} - ${{ matrix.os }}
+          - { php: '8.1', laravel: '9.*', testbench: '^7.60' }
+          - { php: '8.2', laravel: '9.*', testbench: '^7.60' }
+          - { php: '8.1', laravel: '10.*', testbench: '^8.41' }
+          - { php: '8.3', laravel: '10.*', testbench: '^8.41' }
+          - { php: '8.2', laravel: '11.*', testbench: '^9.20' }
+          - { php: '8.4', laravel: '11.*', testbench: '^9.20' }
+          - { php: '8.2', laravel: '12.*', testbench: '^10.14' }
+          - { php: '8.5', laravel: '12.*', testbench: '^10.14' }
+          - { php: '8.3', laravel: '13.*', testbench: '^11.4' }
+          - { php: '8.6', laravel: '^13.44', testbench: '^11.4' }
+          - { php: '8.1', laravel: '9.*', testbench: '^7.60', lowest: true }
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
-      - name: Setup PHP
+      - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick, fileinfo
+          extensions: dom, curl, fileinfo, gd, intl, mbstring, pdo_mysql, pdo_sqlite, simplexml, zip
+          tools: composer:2.11.4
           coverage: none
-
-      - name: Setup MySQL 8.x
-        uses: mirromutth/mysql-action@v1.1
-        with:
-          mysql version: '8.0'
-          mysql database: 'test'
-          mysql root password: 'test'
-
-      - name: Setup /etc/hosts changes
-        run: echo "127.0.0.1 report-engine-db" | sudo tee -a /etc/hosts
-      - name: Setup problem matchers
-        run: |
-          echo "::add-matcher::${{ runner.tool_cache }}/php.json"
-          echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
+        env:
+          fail-fast: true
 
       - name: Install dependencies
+        env:
+          LARAVEL_CONSTRAINT: ${{ matrix.laravel }}
+          TESTBENCH_CONSTRAINT: ${{ matrix.testbench }}
+          PREFER_LOWEST: ${{ matrix.lowest || false }}
         run: |
-          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
-          composer update --${{ matrix.stability }} --prefer-dist --no-interaction
+          composer require "laravel/framework:${LARAVEL_CONSTRAINT}" "orchestra/testbench:${TESTBENCH_CONSTRAINT}" --dev --no-update --no-interaction
 
-      - name: Execute tests
-        run: vendor/bin/phpunit
+          # Allow retired versions to resolve in CI while keeping their advisories in audit output.
+          case "$LARAVEL_CONSTRAINT" in
+            9.\*|10.\*)
+              composer config --json policy.advisories.ignore '{"laravel/framework":{"on-audit":false},"nesbot/carbon":{"on-audit":false}}'
+              ;;
+            11.\*)
+              composer config --json policy.advisories.ignore '{"laravel/framework":{"on-audit":false}}'
+              ;;
+          esac
+
+          update_args=(--prefer-dist --no-interaction)
+          if [[ "$PREFER_LOWEST" == true ]]; then
+            update_args+=(--prefer-lowest)
+          fi
+          composer update "${update_args[@]}"
+
+      - name: Check PHP 8.6 syntax and deprecations
+        if: matrix.php == '8.6'
+        run: |
+          while IFS= read -r -d '' file; do
+            output=$(php -d error_reporting=E_ALL -l "$file" 2>&1)
+            echo "$output"
+            [[ "$output" == "No syntax errors detected in $file" ]] || exit 1
+          done < <(git ls-files -z -- '*.php')
+
+      - name: Run tests
+        if: matrix.php != '8.6'
+        run: composer test
+
+      - name: Run tests with deprecations enabled
+        if: matrix.php == '8.6'
+        run: composer test -- --fail-on-deprecation --display-deprecations

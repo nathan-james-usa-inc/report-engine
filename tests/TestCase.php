@@ -18,8 +18,7 @@ class TestCase extends Orchestra
     {
         config()->set('database.default', 'mysql');
         config()->set('database.connections.mysql.database', 'test');
-        config()->set('database.connections.mysql.host', 'report-engine-db');
-        config()->set('database.connections.mysql.database', 'test');
+        config()->set('database.connections.mysql.host', env('DB_HOST', 'report-engine-db'));
         config()->set('database.connections.mysql.username', 'root');
         config()->set('database.connections.mysql.password', 'test');
     }

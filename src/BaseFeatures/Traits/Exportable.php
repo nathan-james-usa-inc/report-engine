@@ -2,14 +2,17 @@
 
 namespace AlwaysOpen\ReportEngine\BaseFeatures\Traits;
 
-use AlwaysOpen\ReportEngine\BaseFeatures\Data\Cell;
-use AlwaysOpen\ReportEngine\BaseFeatures\Data\Row;
+use AlwaysOpen\ReportEngine\BaseFeatures\Data\Column;
+use AlwaysOpen\ReportEngine\BaseFeatures\Data\Types\Bases\BaseType;
 use Illuminate\Support\Carbon;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\RichText\RichText;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 use PhpOffice\PhpSpreadsheet\Writer\Csv as CsvWriter;
 use PhpOffice\PhpSpreadsheet\Writer\Pdf\Dompdf;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx as XlsxWriter;
+use ReflectionMethod;
 
 trait Exportable
 {
@@ -30,7 +33,24 @@ trait Exportable
      */
     public function toCsv()
     {
-        $writer = new CsvWriter($this->buildSpreadsheet());
+        $spreadsheet = $this->buildSpreadsheet();
+        $sheet = $spreadsheet->getSheet(0);
+
+        // CSV has no cell types. Keep the protective tab inside the quoted field.
+        foreach ($sheet->getCellCollection()->getCoordinates() as $coordinate) {
+            $cell = $sheet->getCell($coordinate);
+            $value = $cell->getValue();
+            if ($value instanceof RichText) {
+                $value = $value->getPlainText();
+            }
+
+            if (is_string($value) && ! is_numeric($value)
+                && preg_match('/\A(?:[\t\r\n]|[\s\p{Z}\p{Cf}]*[=+@＝＋－＠-])/u', $value) !== 0) {
+                $cell->setValueExplicit("\t" . $value, DataType::TYPE_STRING);
+            }
+        }
+
+        $writer = (new CsvWriter($spreadsheet))->setEnclosureRequired(true);
 
         return $this->downloadSpreadsheet(
             $writer,
@@ -72,19 +92,23 @@ trait Exportable
      */
     protected function buildSpreadsheet(): Spreadsheet
     {
-        $this->build();
+        $columns = $this->getColumns()->values();
+        $this->initFeatures()->fetchData();
 
-        $data = $this->rows->map(function (Row $row) {
-            return $row->getCells()->mapWithKeys(function (Cell $cell) {
-                return [$cell->getColumn()->label() => $cell->getExportValue()];
-            });
+        $formatters = $columns->map(function (Column $column) {
+            $type = $column->type();
+            // Preserve custom one-argument export methods while supplying the row to the default formatter.
+            $customExportFormat = (new ReflectionMethod($type, 'exportFormat'))->getDeclaringClass()->getName() !== BaseType::class;
+
+            return static function (object $result) use ($column, $type, $customExportFormat) {
+                $value = $column->formattedValue($result);
+                if ($value === null) {
+                    return null;
+                }
+
+                return $customExportFormat ? $type->exportFormat($value) : $type->format($value, $result);
+            };
         });
-
-        $columns = $data->first()->keys()->toArray();
-
-        $data = $data->toArray();
-
-        array_unshift($data, $columns);
 
         $spreadsheet = new Spreadsheet();
         $spreadsheet->getProperties()
@@ -95,12 +119,30 @@ trait Exportable
 
         $sheet = $spreadsheet->getActiveSheet();
 
-        $sheet->fromArray($data)
-              ->setShowGridlines(true);
+        $sheet->setShowGridlines(true);
 
-        foreach ($columns as $key => $row) {
-            $dimension = $sheet->getColumnDimensionByColumn($key);
-            $dimension->setAutoSize(true);
+        foreach ($columns as $index => $column) {
+            $sheet->setCellValueExplicit([$index + 1, 1], $column->label(), DataType::TYPE_STRING);
+            $sheet->getColumnDimensionByColumn($index + 1)->setAutoSize(true);
+        }
+
+        $sheetRow = 2;
+        foreach ($this->results as $result) {
+            foreach ($formatters as $index => $format) {
+                $value = $format($result);
+                if ($value === null) {
+                    continue;
+                }
+
+                $coordinate = [$index + 1, $sheetRow];
+                if (is_string($value)) {
+                    $sheet->setCellValueExplicit($coordinate, $value, DataType::TYPE_STRING);
+                } else {
+                    $sheet->setCellValue($coordinate, $value);
+                }
+            }
+
+            $sheetRow++;
         }
 
         $sheet->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4)
