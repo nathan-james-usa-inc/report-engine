@@ -19,6 +19,7 @@ composer require "always-open/report-engine:^4.0"
 ```
 
 If your application already requires Sidekick, update its Sidekick constraint to `^5.0` in the same dependency update.
+Reports that use the `Dollar` type require the PHP Intl extension.
 
 ## Usage
 
@@ -151,6 +152,10 @@ This will return the output of the explain command for the query, useful for deb
 ```
 {{ base_url }}/users.explain
 ```
+
+Reports that use the `Exportable` trait also support `.csv` and `.xlsx` downloads. XLSX stores formatted strings as
+text and keeps numeric values from export formatters as numbers. CSV prefixes formula-like text with a tab inside the
+quoted field. The tab remains part of the CSV data, so use XLSX when exact text values are required.
 
 ## Filters
 Here are the possible filters for the default types. To build a filter follow this format:

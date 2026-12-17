@@ -156,6 +156,7 @@ abstract class BaseType
     public function setInputType(string $inputType) : self
     {
         $this->inputType = $inputType;
+
         return $this;
     }
 
@@ -202,10 +203,10 @@ abstract class BaseType
         string $label,
         string $name,
         array $action_types,
-        self $columnType, Collection $value,
+        self $columnType,
+        Collection $value,
         bool $filterRequired,
-    ) : array
-    {
+    ) : array {
         return [
             'label' => $label,
             'field' => $name,

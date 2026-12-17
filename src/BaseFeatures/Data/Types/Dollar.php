@@ -57,17 +57,30 @@ class Dollar extends BaseType
     }
 
     /**
-     * @param string|float|int|mixed $value
-     * @param object|null            $result
+     * @param \Brick\Math\BigNumber|float|int|string $value
+     * @param object|null                           $result
      *
      * @return string
      *
      * @throws \Brick\Money\Exception\UnknownCurrencyException
+     * @psalm-suppress RedundantCondition, TypeDoesNotContainType, UndefinedMethod Brick Money before 0.11 uses formatTo().
      */
     public function typeFormat($value, ?object $result = null): string
     {
-        return Money::of($value, $this->getCurrency($result), null, RoundingMode::HALF_DOWN)
-            ->formatTo('us_en');
+        $roundingMode = defined(RoundingMode::class . '::HalfDown')
+            ? constant(RoundingMode::class . '::HalfDown')
+            : constant(RoundingMode::class . '::HALF_DOWN');
+
+        // Older Brick Math versions converted floats to decimal strings internally.
+        $amount = is_float($value) ? (string) $value : $value;
+        $money = Money::of($amount, $this->getCurrency($result), roundingMode: $roundingMode);
+
+        // Use the locale that produced the existing PHP-FPM output.
+        $locale = 'en_US_POSIX';
+
+        return method_exists($money, 'formatToLocale')
+            ? $money->formatToLocale($locale)
+            : $money->formatTo($locale);
     }
 
     /**

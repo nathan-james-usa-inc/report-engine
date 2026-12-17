@@ -36,7 +36,6 @@ class DateTime extends BaseType
     public const DATE_INPUT_TYPE = 'date';
     public const DATETIME_LOCAL_INPUT_TYPE = 'datetime-local';
 
-
     public function __construct(
         string|null $outputFormat = null,
         string|null $placeholder = null,

@@ -481,7 +481,7 @@ abstract class ReportBase implements Responsable, Arrayable
             $output .= view('report-engine::partials.filters-row')
                 ->with([
                     'offset' => $columnsWide - 1,
-                    'columnsWide' => $columnsWide
+                    'columnsWide' => $columnsWide,
                 ])
                 ->render();
         }
