@@ -6,7 +6,11 @@
         "laravel",
         "report-engine"
     ],
-    "homepage": "https://github.com/always-open/report-engine",
+    "homepage": "https://github.com/nathan-james-usa-inc/report-engine",
+    "support": {
+        "issues": "https://github.com/nathan-james-usa-inc/report-engine/issues",
+        "source": "https://github.com/nathan-james-usa-inc/report-engine"
+    },
     "license": "MIT",
     "authors": [
         {
@@ -16,21 +20,28 @@
         }
     ],
     "require": {
-        "php": "^8.0.0|^8.1.0",
-        "spatie/laravel-package-tools": "^1.4.3",
-        "illuminate/contracts": "^9.0",
-        "always-open/sidekick": "^4.0",
-        "brick/money": "^0.5.0",
-        "laravelcollective/html": "^6.2"
+        "php": "^8.1",
+        "always-open/sidekick": "^5.0",
+        "brick/money": "^0.5.3 || ^0.6 || ^0.7 || ^0.8 || ^0.9 || ^0.10 || ^0.11 || ^0.12 || ^0.13 || ^0.14",
+        "illuminate/contracts": "^9.0|^10.0|^11.0|^12.0|^13.0",
+        "phpoffice/phpspreadsheet": "^1.29 || ^5.3",
+        "spatie/laravel-package-tools": "^1.4.3"
     },
     "require-dev": {
-        "barryvdh/laravel-ide-helper": "^2.8",
-        "nunomaduro/collision": "^6.0",
-        "orchestra/testbench": "^7.0",
-        "phpunit/phpunit": "^9.3",
+        "barryvdh/laravel-ide-helper": "^2.15 || ^3.8",
+        "nunomaduro/collision": "^6.0 || ^7.0 || ^8.0",
+        "orchestra/testbench": "^7.60 || ^8.41 || ^9.20 || ^10.14 || ^11.4",
+        "phpunit/phpunit": "^9.6 || ^10.5 || ^11.5 || ^12.5 || ^13.5",
         "spatie/laravel-ray": "^1.9",
-        "vimeo/psalm": "^4.4"
+        "vimeo/psalm": "^6.0 || ^7.0"
     },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/nathan-james-usa-inc/sidekick",
+            "no-api": true
+        }
+    ],
     "autoload": {
         "psr-4": {
             "AlwaysOpen\\ReportEngine\\": "src"
@@ -43,8 +54,8 @@
     },
     "scripts": {
         "psalm": "vendor/bin/psalm",
-        "test": "./vendor/bin/testbench package:test --parallel --no-coverage",
-        "test-coverage": "vendor/bin/phpunit --coverage-html coverage"
+        "test": "@php -d error_reporting=E_ALL tests/run-phpunit.php --no-coverage",
+        "test-coverage": "@php tests/run-phpunit.php --coverage-html coverage"
     },
     "config": {
         "sort-packages": true
@@ -59,6 +70,6 @@
             }
         }
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true
 }
