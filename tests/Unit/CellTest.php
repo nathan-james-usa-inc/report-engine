@@ -31,20 +31,17 @@ class CellTest extends TestCase
         parent::setUp();
     }
 
-    /** @test */
-    public function cell_outputs_correct_value()
+    public function testCellOutputsCorrectValue(): void
     {
         $this->assertEquals('Test', $this->cell->getValue());
     }
 
-    /** @test */
-    public function cell_outputs_correct_column()
+    public function testCellOutputsCorrectColumn(): void
     {
         $this->assertEquals($this->column, $this->cell->getColumn());
     }
 
-    /** @test */
-    public function cell_outputs_correct_to_array()
+    public function testCellOutputsCorrectToArray(): void
     {
         $array = $this->cell->toArrayWithResult($this->result);
 
