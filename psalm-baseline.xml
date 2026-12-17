@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.40.0@22922b181c24ab542bdd1b8c035d69c9056b0e28">
+  <file src="src/BaseFeatures/ContextActions/BaseAction.php">
+    <MissingTemplateParam>
+      <code><![CDATA[Arrayable]]></code>
+    </MissingTemplateParam>
+  </file>
+  <file src="src/BaseFeatures/Data/Column.php">
+    <MissingTemplateParam>
+      <code><![CDATA[Arrayable]]></code>
+    </MissingTemplateParam>
+  </file>
+  <file src="src/BaseFeatures/Data/Row.php">
+    <MissingTemplateParam>
+      <code><![CDATA[Arrayable]]></code>
+    </MissingTemplateParam>
+  </file>
+  <file src="src/BaseFeatures/Data/Types/DateTime.php">
+    <InvalidReturnStatement>
+      <code><![CDATA[self::DATETIME_LOCAL_INPUT_TYPE === $this->inputType()]]></code>
+      <code><![CDATA[self::DATE_INPUT_TYPE === $this->inputType()]]></code>
+    </InvalidReturnStatement>
+    <InvalidReturnType>
+      <code><![CDATA[string]]></code>
+      <code><![CDATA[string]]></code>
+    </InvalidReturnType>
+  </file>
+  <file src="src/BaseFeatures/Filters/BaseFilter.php">
+    <MissingTemplateParam>
+      <code><![CDATA[Arrayable]]></code>
+    </MissingTemplateParam>
+  </file>
+  <file src="src/BaseFeatures/Filters/DoesNotEqualFilter.php">
+    <UndefinedMethod>
+      <code><![CDATA[getOutputTimezone]]></code>
+      <code><![CDATA[getOutputTimezone]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="src/BaseFeatures/Filters/GreaterThanFilter.php">
+    <UndefinedMethod>
+      <code><![CDATA[getOutputTimezone]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="src/BaseFeatures/Filters/GreaterThanOrEqualFilter.php">
+    <UndefinedMethod>
+      <code><![CDATA[getOutputTimezone]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="src/BaseFeatures/Filters/LessThanFilter.php">
+    <UndefinedMethod>
+      <code><![CDATA[getOutputTimezone]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="src/BaseFeatures/Filters/LessThanOrEqualFilter.php">
+    <UndefinedMethod>
+      <code><![CDATA[getOutputTimezone]]></code>
+    </UndefinedMethod>
+  </file>
+  <file src="src/BaseFeatures/ReportButton.php">
+    <MissingTemplateParam>
+      <code><![CDATA[Arrayable]]></code>
+    </MissingTemplateParam>
+  </file>
+  <file src="src/BaseFeatures/Traits/Filterable.php">
+    <InvalidArgument>
+      <code><![CDATA[function ($filters, $field) use ($cols) {
+                    return $cols[$field] ?? null;
+                }]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/ReportBase.php">
+    <MissingTemplateParam>
+      <code><![CDATA[Arrayable]]></code>
+    </MissingTemplateParam>
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[setContent]]></code>
+    </UndefinedInterfaceMethod>
+  </file>
+</files>
